@@ -84,6 +84,12 @@ input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d9799118}
 .form-row input{flex:1}
 .money-form input[type=number]{max-width:130px}
 .section-note{font-size:12px;color:var(--muted);line-height:1.5}
+.love-note{background:linear-gradient(135deg,#fff7f4,#f9dfe6);border:1px solid #f0cbd3;border-radius:22px;padding:19px;margin:0 0 18px;box-shadow:var(--shadow)}
+.love-note .note-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#a76678;font-weight:800}
+.love-note p{font:italic 20px/1.45 Georgia,serif;color:#754d58;margin:9px 0 0}
+.message-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.message-row{display:flex;gap:8px;align-items:flex-start;background:#fff7f5;border:1px solid var(--line);border-radius:13px;padding:10px}
+.message-row span{flex:1;font-size:13px;line-height:1.4}
 .settings-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
 .toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#704751;color:#fff;padding:10px 16px;border-radius:25px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1}
@@ -105,6 +111,10 @@ input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d9799118}
         <p>A little plan can make a lovely day.</p>
         <div class="date-pill">♡ <span id="longDate"></span></div>
       </div>
+      <section class="love-note">
+        <div class="note-label">A little note for you ♡</div>
+        <p id="dailySweetMessage">You make ordinary days feel special. ♡</p>
+      </section>
       <div class="layout">
         <div>
           <section class="card quick-card">
@@ -204,6 +214,15 @@ input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d9799118}
         <p class="section-note">This starter version saves data in this browser on this device. Clearing browser data or switching phones can remove or leave behind saved information. Add cloud sync before relying on it across multiple devices.</p>
         <button class="soft" onclick="exportData()">↓ Export my planner data</button>
       </section>
+      <section class="card">
+        <div class="card-head"><h2>Daily sweet messages ♡</h2><span class="subtle">One new note each day</span></div>
+        <p class="section-note">Add your own little messages. The planner will show a different one each calendar day, and cycle through them when it reaches the end.</p>
+        <form class="form-row" onsubmit="addSweetMessage(event)">
+          <input id="sweetMessageInput" placeholder="Write a sweet message for her..." maxlength="180" required />
+          <button class="primary" type="submit">＋ Add note</button>
+        </form>
+        <div id="sweetMessageList" class="message-list"></div>
+      </section>
     </section>
   </main>
 </div>
@@ -218,11 +237,32 @@ input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d9799118}
 
 <script>
 const STORAGE_KEY='herDailyPlanner_v1';
+const DEFAULT_SWEET_MESSAGES=[
+ 'I love you just the way you are!',
+ 'You're my angel. Have a great day, and don't give up on your goals. ♡',
+ 'Stay focused, stay positive, stay happy.',
+ 'Make today great. Not because it's just an ordinary day, but because any day could be your last. ✝️',
+ 'You're my girl. I love you!',
+ 'If you know, vroom vroom 🏎️',
+ 'I hope today brings you little reasons to smile. I'm always cheering you on. ♡',
+ 'Remember how special you are. Keep being you, because you are amazing.',
+ 'You can do hard things. Stay confident and keep chasing your goals.',
+ 'I hope your day is as sweet and wonderful as you are. ♡',
+ 'No matter how busy life gets, I hope you remember how loved you are.',
+ 'Keep your head up, keep smiling, and take today one step at a time.',
+ 'I'm proud of you for the big things and the little things. You've got this!',
+ 'Just a reminder: you mean so much to me, and I love you. Have a beautiful day! ♡'
+];
 let data=loadData();
 let selectedDate=keyFor(new Date());
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 
-function loadData(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{days:{}}}catch(e){return {days:{}}}}
+function loadData(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{days:{},sweetMessages:[]}}catch(e){return {days:{},sweetMessages:[]}}}
+function sweetMessages(){return Array.isArray(data.sweetMessages)&&data.sweetMessages.length?data.sweetMessages:DEFAULT_SWEET_MESSAGES}
+function dayOfYear(date){const start=new Date(date.getFullYear(),0,0);return Math.floor((date-start)/86400000)}
+function renderSweetMessage(){const el=document.getElementById('dailySweetMessage');const today=new Date();if(today.getMonth()===0&&today.getDate()===6){el.textContent='Happy 1 year and 1 month, my love! ❤️';return}const list=sweetMessages();if(!list.length){el.textContent='Add a little note for her in More. ♡';return}const idx=(dayOfYear(today)-1)%list.length;el.textContent=list[idx]}
+function addSweetMessage(e){e.preventDefault();const input=document.getElementById('sweetMessageInput'),value=input.value.trim();if(!value)return;if(!Array.isArray(data.sweetMessages)||!data.sweetMessages.length)data.sweetMessages=[...DEFAULT_SWEET_MESSAGES];data.sweetMessages.push(value);save();input.value='';renderSweetMessages();renderSweetMessage();toast('A new little note was added ♡')}
+function renderSweetMessages(){const host=document.getElementById('sweetMessageList');if(!host)return;host.innerHTML='';const list=sweetMessages();if(!list.length){host.innerHTML='<div class="empty">No messages yet. Add one above ♡</div>';return}list.forEach((msg,i)=>{const row=document.createElement('div');row.className='message-row';const text=document.createElement('span');text.textContent=msg;const del=document.createElement('button');del.className='small-delete';del.type='button';del.textContent='×';del.setAttribute('aria-label','Delete message');del.onclick=()=>{if(!Array.isArray(data.sweetMessages)||!data.sweetMessages.length)data.sweetMessages=[...DEFAULT_SWEET_MESSAGES];data.sweetMessages.splice(i,1);save();renderSweetMessages();renderSweetMessage()};row.append(text,del);host.appendChild(row)})}
 function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
 function keyFor(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function parseKey(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
@@ -231,7 +271,7 @@ function moneyTotal(k){return (data.days[k]?.money||[]).reduce((s,x)=>s+Number(x
 function fmt(n){return Number(n||0).toLocaleString('en-US',{style:'currency',currency:'USD'})}
 function pretty(k,opts={weekday:'long',month:'long',day:'numeric'}){return parseKey(k).toLocaleDateString('en-US',opts)}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
-function showPage(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='calendar')renderCalendar();if(page==='money')renderMoney();window.scrollTo({top:0,behavior:'smooth'})}
+function showPage(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='calendar')renderCalendar();if(page==='money')renderMoney();if(page==='more')renderSweetMessages();window.scrollTo({top:0,behavior:'smooth'})}
 function selectDate(k){selectedDate=k;renderHome();renderCalendar();showPage('home')}
 function startOfWeek(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function totalRange(start,end){let sum=0;for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1))sum+=moneyTotal(keyFor(d));return sum}
@@ -301,7 +341,7 @@ function renderMoney(){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='her-daily-planner-backup.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded ♡')}
-renderHome();renderCalendar();renderMoney();
+renderHome();renderCalendar();renderMoney();renderSweetMessage();
 </script>
 </body>
 </html>
