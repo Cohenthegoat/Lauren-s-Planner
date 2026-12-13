@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#f8dfe4" />
+<title>Her Daily Planner ♡</title>
+<style>
+:root{
+  --pink:#d97991;--pink-dark:#bd607b;--pink-soft:#f8dfe4;--pink-pale:#fff5f5;
+  --cream:#fffaf5;--ink:#513b3d;--muted:#987d80;--line:#f0d5d8;--white:#fff;
+  --shadow:0 12px 35px rgba(153,91,105,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fff8f5,#f9e4e8 55%,#fff4f0);color:var(--ink);
+ font-family:ui-rounded,"Avenir Next",Avenir,system-ui,-apple-system,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1120px;margin:0 auto;padding:22px 18px 105px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 20px}
+.brand{font-family:Georgia,serif;font-size:25px;font-style:italic;color:#794b58}
+.brand span{color:var(--pink)}
+.top-actions{display:flex;gap:8px}
+.icon-btn{border:1px solid var(--line);background:#fff9f8;color:var(--pink-dark);border-radius:50%;width:42px;height:42px;font-size:18px}
+.hero{background:linear-gradient(130deg,#f6d4dc,#fff0ed);border:1px solid #f0cbd3;border-radius:26px;padding:25px 28px;position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px}
+.hero:after{content:"♡";position:absolute;right:26px;top:3px;font:100px Georgia;color:#e6aab7;opacity:.55}
+.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a76678;font-weight:700}
+h1{font:italic 36px Georgia,serif;margin:7px 0 5px;color:#704751}
+.hero p{margin:0;color:#916b72}
+.date-pill{display:inline-flex;gap:8px;align-items:center;background:#fff8f7;border:1px solid #f0cbd3;border-radius:30px;padding:10px 16px;margin-top:17px;font-weight:650;color:#865765}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.85fr);gap:18px}
+.card{background:rgba(255,251,248,.94);border:1px solid var(--line);border-radius:23px;padding:19px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.card h2{font:italic 23px Georgia,serif;margin:0;color:#754d58}
+.subtle{font-size:12px;color:var(--muted)}
+.primary,.soft,.danger{border:0;border-radius:30px;padding:10px 16px;font-weight:700}
+.primary{background:var(--pink);color:white;box-shadow:0 5px 12px #d9799130}
+.primary:hover{background:var(--pink-dark)}
+.soft{background:#fbe5e9;color:#a45f73}
+.danger{background:#fff0ef;color:#b55c65;padding:7px 11px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:18px}
+.day{border:1px solid var(--line);background:#fff9f7;border-radius:15px;padding:10px 3px;text-align:center;color:var(--ink)}
+.day small{display:block;color:var(--muted);font-size:11px}.day strong{display:block;font-size:17px;margin:3px 0}
+.day.active{background:#e9a6b5;color:#fff;border-color:#e9a6b5}.day.active small{color:#fff}
+.rows{display:flex;flex-direction:column;gap:8px}
+.entry{display:grid;grid-template-columns:82px 1fr auto;align-items:center;gap:10px;padding:11px 9px;border-bottom:1px solid #f2dfe0}
+.entry:last-child{border-bottom:0}
+.time{font-size:12px;color:#a16f7b;font-weight:700}
+.entry-name{font-weight:600}
+.entry-actions{display:flex;align-items:center;gap:7px}
+.check{appearance:none;width:23px;height:23px;border:2px solid #e7b7c1;border-radius:50%;display:grid;place-items:center;background:#fff}
+.check:checked{background:var(--pink);border-color:var(--pink)}
+.check:checked:after{content:"✓";color:white;font-size:14px;font-weight:800}
+.task{display:flex;align-items:center;gap:10px;padding:8px 3px;border-bottom:1px solid #f2dfe0}
+.task:last-child{border-bottom:0}
+.task.done .task-text{text-decoration:line-through;color:#b69a9d}
+.task-text{flex:1}
+.small-delete{border:0;background:transparent;color:#c18b96;font-size:17px;padding:4px 7px}
+.empty{padding:17px;text-align:center;color:#b09196;font-size:13px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#fff0f1;border:1px solid #f2d7dc;border-radius:17px;padding:13px}
+.stat span{display:block;font-size:11px;letter-spacing:1px;color:#a16f7b;text-transform:uppercase}
+.stat strong{display:block;font:25px Georgia,serif;margin-top:5px;color:#a95770}
+.money-total{background:linear-gradient(120deg,#f4cbd5,#ffe9e8);border-radius:19px;padding:18px;text-align:center;margin-bottom:12px}
+.money-total span{display:block;font-size:11px;letter-spacing:1.5px;color:#9d6473;text-transform:uppercase}
+.money-total strong{display:block;font:38px Georgia,serif;color:#794653;margin-top:4px}
+.money-item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #f2dfe0}
+.money-item:last-child{border-bottom:0}
+.money-label{flex:1}.money-label small{display:block;color:var(--muted);font-size:11px}
+.money-amount{font-weight:750;color:#8e5365}
+.nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:rgba(255,249,247,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:clamp(18px,7vw,90px);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:transparent;color:#a88a8f;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;min-width:55px}
+.nav button b{font-size:20px;font-weight:500}.nav button.active{color:var(--pink-dark);font-weight:800}
+.page{display:none}.page.active{display:block}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day{border:1px solid transparent;background:#fff8f6;border-radius:12px;min-height:48px;color:var(--ink)}
+.cal-day.muted{opacity:.35}.cal-day.selected{background:#e9a6b5;color:white}.cal-day.today{border-color:var(--pink)}
+.cal-day .dot{display:block;color:#c96f87;font-size:10px;height:9px}.cal-day.selected .dot{color:white}
+.form-row{display:flex;gap:8px;flex-wrap:wrap}
+input{min-width:0;border:1px solid #edcfd5;background:#fffdfb;border-radius:13px;padding:11px 12px;color:var(--ink);outline:none}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d9799118}
+.form-row input{flex:1}
+.money-form input[type=number]{max-width:130px}
+.section-note{font-size:12px;color:var(--muted);line-height:1.5}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#704751;color:#fff;padding:10px 16px;border-radius:25px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+@media(max-width:760px){.app{padding:13px 12px 100px}.layout{grid-template-columns:1fr}.hero{padding:21px}.hero h1{font-size:31px}.card{padding:16px}.week{gap:4px}.day{padding:8px 1px}.entry{grid-template-columns:68px 1fr auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">her little planner <span>♡</span></div>
+    <div class="top-actions"><button class="icon-btn" title="Settings" onclick="showPage('more')">⚙</button></div>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="eyebrow">A fresh start, every day</div>
+        <h1 id="greeting">Good morning ♡</h1>
+        <p>A little plan can make a lovely day.</p>
+        <div class="date-pill">♡ <span id="longDate"></span></div>
+      </div>
+      <div class="layout">
+        <div>
+          <div class="week" id="weekStrip"></div>
+          <section class="card">
+            <div class="card-head"><h2>Today's Schedule</h2><button class="soft" onclick="addSchedule()">＋ Add</button></div>
+            <div id="scheduleList" class="rows"></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2>Today's Tasks</h2><button class="soft" onclick="addTask()">＋ Add</button></div>
+            <div id="taskList"></div>
+            <p class="section-note">Your checkmarks are saved for this date. A new day starts with its own fresh checklist.</p>
+          </section>
+        </div>
+        <aside>
+          <section class="card">
+            <div class="card-head"><h2>Money today ♡</h2><button class="soft" onclick="showPage('money')">View</button></div>
+            <div class="money-total"><span>Today's earnings</span><strong id="homeTodayMoney">$0.00</strong></div>
+            <div class="stat-grid">
+              <div class="stat"><span>This week</span><strong id="homeWeekMoney">$0.00</strong></div>
+              <div class="stat"><span>This month</span><strong id="homeMonthMoney">$0.00</strong></div>
+            </div>
+          </section>
+          <section class="card">
+            <h2>Little reminder</h2>
+            <p style="font:italic 19px Georgia;color:#9d6473;line-height:1.45">“You don't have to do it all at once. Just take it one thing at a time.” ♡</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="calendar" class="page">
+      <div class="hero"><div class="eyebrow">Make room for what matters</div><h1>Your Calendar ♡</h1><p>Tap a date to plan that day.</p></div>
+      <section class="card">
+        <div class="calendar-head"><button class="soft" onclick="changeMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="soft" onclick="changeMonth(1)">›</button></div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 id="selectedDateTitle">Selected day</h2><button class="soft" onclick="showPage('home')">Plan this day</button></div>
+        <div id="calendarDaySummary"></div>
+      </section>
+    </section>
+
+    <section id="money" class="page">
+      <div class="hero"><div class="eyebrow">Every little bit adds up</div><h1>Money Tracker ♡</h1><p>Keep a simple record of what you earn.</p></div>
+      <div class="layout">
+        <div>
+          <section class="card">
+            <div class="card-head"><h2>Today's Earnings</h2><span class="subtle" id="moneyDate"></span></div>
+            <div class="money-total"><span>Total earned today</span><strong id="todayMoney">$0.00</strong></div>
+            <form class="form-row money-form" onsubmit="addMoney(event)">
+              <input id="moneySource" placeholder="Where did you earn it?" maxlength="50" required />
+              <input id="moneyAmount" type="number" min="0.01" step="0.01" placeholder="$ Amount" required />
+              <button class="primary" type="submit">＋ Add</button>
+            </form>
+            <div id="moneyEntries" style="margin-top:14px"></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2>Past Days</h2><span class="subtle">Saved automatically</span></div>
+            <div id="moneyHistory"></div>
+          </section>
+        </div>
+        <aside>
+          <section class="card">
+            <h2>Your earnings</h2>
+            <div class="stat-grid" style="margin-top:15px">
+              <div class="stat"><span>This week</span><strong id="weekMoney">$0.00</strong></div>
+              <div class="stat"><span>This month</span><strong id="monthMoney">$0.00</strong></div>
+              <div class="stat"><span>This year</span><strong id="yearMoney">$0.00</strong></div>
+              <div class="stat"><span>All time</span><strong id="allMoney">$0.00</strong></div>
+            </div>
+            <p class="section-note">Totals are calculated from saved entries. You can add more than one earning entry per day.</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="more" class="page">
+      <div class="hero"><div class="eyebrow">A little space just for you</div><h1>More ♡</h1><p>Your planner, your way.</p></div>
+      <section class="card">
+        <h2>Preferences</h2>
+        <div class="settings-row"><span>Planner name</span><strong>Her Daily Planner ♡</strong></div>
+        <div class="settings-row"><span>Daily task checkmarks</span><strong>Saved by date</strong></div>
+        <div class="settings-row"><span>Earnings history</span><strong>Saved permanently</strong></div>
+        <div class="settings-row"><span>Data storage</span><strong>This device</strong></div>
+        <p class="section-note">This starter version saves data in this browser on this device. Clearing browser data or switching phones can remove or leave behind saved information. Add cloud sync before relying on it across multiple devices.</p>
+        <button class="soft" onclick="exportData()">↓ Export my planner data</button>
+      </section>
+    </section>
+  </main>
+</div>
+
+<nav class="nav">
+  <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Home</button>
+  <button data-page="calendar" onclick="showPage('calendar')"><b>▦</b>Calendar</button>
+  <button data-page="money" onclick="showPage('money')"><b>＄</b>Money</button>
+  <button data-page="more" onclick="showPage('more')"><b>♡</b>More</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='herDailyPlanner_v1';
+let data=loadData();
+let selectedDate=keyFor(new Date());
+let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+
+function loadData(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{days:{}}}catch(e){return {days:{}}}}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+function keyFor(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function parseKey(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function dayData(k=selectedDate){if(!data.days[k])data.days[k]={tasks:[],schedule:[],money:[]};return data.days[k]}
+function moneyTotal(k){return (data.days[k]?.money||[]).reduce((s,x)=>s+Number(x.amount||0),0)}
+function fmt(n){return Number(n||0).toLocaleString('en-US',{style:'currency',currency:'USD'})}
+function pretty(k,opts={weekday:'long',month:'long',day:'numeric'}){return parseKey(k).toLocaleDateString('en-US',opts)}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+function showPage(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='calendar')renderCalendar();if(page==='money')renderMoney();window.scrollTo({top:0,behavior:'smooth'})}
+function selectDate(k){selectedDate=k;renderHome();renderCalendar();showPage('home')}
+function startOfWeek(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function totalRange(start,end){let sum=0;for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1))sum+=moneyTotal(keyFor(d));return sum}
+function renderHome(){
+ const d=parseKey(selectedDate),today=keyFor(new Date());
+ document.getElementById('longDate').textContent=pretty(selectedDate);
+ document.getElementById('greeting').textContent=(new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening')+' ♡';
+ const week=document.getElementById('weekStrip');week.innerHTML='';
+ const start=new Date(d);start.setDate(d.getDate()-d.getDay());
+ ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach((name,i)=>{const x=new Date(start);x.setDate(start.getDate()+i);const k=keyFor(x);const b=document.createElement('button');b.className='day'+(k===selectedDate?' active':'');b.innerHTML=`<small>${name}</small><strong>${x.getDate()}</strong>`;b.onclick=()=>{selectedDate=k;renderHome()};week.appendChild(b)});
+ const day=dayData();
+ document.querySelector('#home .hero .date-pill span').textContent=pretty(selectedDate);
+ const schedule=document.getElementById('scheduleList');schedule.innerHTML='';
+ if(!day.schedule.length)schedule.innerHTML='<div class="empty">Nothing planned yet. Add something to your day ♡</div>';
+ day.schedule.sort((a,b)=>a.time.localeCompare(b.time)).forEach((item,i)=>{const row=document.createElement('div');row.className='entry';row.innerHTML=`<span class="time">${escapeHtml(item.time)}</span><span class="entry-name">${escapeHtml(item.name)}</span><span class="entry-actions"><button class="small-delete" title="Delete">×</button></span>`;row.querySelector('button').onclick=()=>{day.schedule.splice(i,1);save();renderHome()};schedule.appendChild(row)});
+ const tasks=document.getElementById('taskList');tasks.innerHTML='';
+ if(!day.tasks.length)tasks.innerHTML='<div class="empty">Your checklist is waiting for you ♡</div>';
+ day.tasks.forEach((item,i)=>{const row=document.createElement('div');row.className='task'+(item.done?' done':'');row.innerHTML=`<input class="check" type="checkbox" ${item.done?'checked':''} aria-label="Complete task"><span class="task-text">${escapeHtml(item.text)}</span><button class="small-delete" title="Delete task">×</button>`;row.querySelector('input').onchange=e=>{item.done=e.target.checked;save();renderHome()};row.querySelector('button').onclick=()=>{day.tasks.splice(i,1);save();renderHome()};tasks.appendChild(row)});
+ const weekStart=startOfWeek(new Date());const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
+ const monthStart=new Date(new Date().getFullYear(),new Date().getMonth(),1),monthEnd=new Date(new Date().getFullYear(),new Date().getMonth()+1,0);
+ document.getElementById('homeTodayMoney').textContent=fmt(moneyTotal(today));
+ document.getElementById('homeWeekMoney').textContent=fmt(totalRange(weekStart,weekEnd));
+ document.getElementById('homeMonthMoney').textContent=fmt(totalRange(monthStart,monthEnd));
+}
+function addTask(){const text=prompt('What would you like to get done?');if(!text||!text.trim())return;dayData().tasks.push({text:text.trim(),done:false});save();renderHome()}
+function addSchedule(){const name=prompt('What is happening?');if(!name||!name.trim())return;const time=prompt('What time? (Example: 3:30 PM)','9:00 AM');if(time===null)return;dayData().schedule.push({name:name.trim(),time:time.trim()||'Anytime'});save();renderHome()}
+function changeMonth(delta){calendarMonth.setMonth(calendarMonth.getMonth()+delta);renderCalendar()}
+function renderCalendar(){
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();document.getElementById('monthTitle').textContent=calendarMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ const grid=document.getElementById('calendarGrid');grid.innerHTML='';
+ ['S','M','T','W','T','F','S'].forEach(x=>{const e=document.createElement('div');e.className='subtle';e.style.textAlign='center';e.textContent=x;grid.appendChild(e)});
+ const first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),today=keyFor(new Date());
+ for(let i=0;i<first;i++){const e=document.createElement('div');grid.appendChild(e)}
+ for(let n=1;n<=count;n++){const k=keyFor(new Date(y,m,n)),b=document.createElement('button');b.className='cal-day'+(k===selectedDate?' selected':'')+(k===today?' today':'');const has=(data.days[k]?.schedule?.length||data.days[k]?.tasks?.length||data.days[k]?.money?.length);b.innerHTML=`${n}<span class="dot">${has?'•':''}</span>`;b.onclick=()=>{selectedDate=k;renderHome();renderCalendar()};grid.appendChild(b)}
+ document.getElementById('selectedDateTitle').textContent=pretty(selectedDate);
+ const d=dayData(selectedDate),summary=document.getElementById('calendarDaySummary');
+ summary.innerHTML=`<p class="subtle">${d.schedule.length} scheduled item(s) · ${d.tasks.length} task(s) · ${fmt(moneyTotal(selectedDate))} earned</p>`;
+ const ul=document.createElement('div');ul.className='rows';d.schedule.forEach(x=>{const r=document.createElement('div');r.className='entry';r.innerHTML=`<span class="time">${escapeHtml(x.time)}</span><span>${escapeHtml(x.name)}</span><span></span>`;ul.appendChild(r)});d.tasks.forEach(x=>{const r=document.createElement('div');r.className='task';r.innerHTML=`<span>${x.done?'✓':'○'}</span><span class="task-text">${escapeHtml(x.text)}</span>`;ul.appendChild(r)});summary.appendChild(ul);
+}
+function addMoney(e){e.preventDefault();const source=document.getElementById('moneySource').value.trim(),amount=Number(document.getElementById('moneyAmount').value);if(!source||!Number.isFinite(amount)||amount<=0)return;dayData().money.push({source,amount:Math.round(amount*100)/100,id:Date.now()});save();document.getElementById('moneySource').value='';document.getElementById('moneyAmount').value='';renderMoney();renderHome();toast('Earning saved ♡')}
+function renderMoney(){
+ const today=keyFor(new Date()),d=dayData(today);document.getElementById('moneyDate').textContent=pretty(today,{month:'short',day:'numeric',year:'numeric'});document.getElementById('todayMoney').textContent=fmt(moneyTotal(today));
+ const list=document.getElementById('moneyEntries');list.innerHTML='';
+ if(!d.money.length)list.innerHTML='<div class="empty">No earnings added today yet ♡</div>';
+ d.money.forEach((x,i)=>{const row=document.createElement('div');row.className='money-item';row.innerHTML=`<div class="money-label">${escapeHtml(x.source)}<small>${pretty(today,{month:'short',day:'numeric'})}</small></div><div class="money-amount">${fmt(x.amount)}</div><button class="small-delete" title="Delete earning">×</button>`;row.querySelector('button').onclick=()=>{if(confirm('Delete this earning?')){d.money.splice(i,1);save();renderMoney();renderHome()}};list.appendChild(row)});
+ const now=new Date(),ws=startOfWeek(now),we=new Date(ws);we.setDate(we.getDate()+6);const ms=new Date(now.getFullYear(),now.getMonth(),1),me=new Date(now.getFullYear(),now.getMonth()+1,0),ys=new Date(now.getFullYear(),0,1),ye=new Date(now.getFullYear(),11,31);
+ document.getElementById('weekMoney').textContent=fmt(totalRange(ws,we));document.getElementById('monthMoney').textContent=fmt(totalRange(ms,me));document.getElementById('yearMoney').textContent=fmt(totalRange(ys,ye));
+ let all=0;Object.keys(data.days).forEach(k=>all+=moneyTotal(k));document.getElementById('allMoney').textContent=fmt(all);
+ const hist=document.getElementById('moneyHistory');hist.innerHTML='';const keys=Object.keys(data.days).filter(k=>moneyTotal(k)>0).sort().reverse();
+ if(!keys.length)hist.innerHTML='<div class="empty">Your saved daily totals will show here.</div>';
+ keys.slice(0,30).forEach(k=>{const r=document.createElement('div');r.className='money-item';r.innerHTML=`<div class="money-label">${pretty(k,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}<small>${data.days[k].money.length} earning entry/entries</small></div><div class="money-amount">${fmt(moneyTotal(k))}</div>`;hist.appendChild(r)});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='her-daily-planner-backup.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded ♡')}
+renderHome();renderCalendar();renderMoney();
+</script>
+</body>
+</html>
