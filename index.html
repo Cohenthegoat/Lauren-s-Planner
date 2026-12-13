@@ -78,7 +78,8 @@ h1{font:italic 36px Georgia,serif;margin:7px 0 5px;color:#704751}
 .cal-day.muted{opacity:.35}.cal-day.selected{background:#e9a6b5;color:white}.cal-day.today{border-color:var(--pink)}
 .cal-day .dot{display:block;color:#c96f87;font-size:10px;height:9px}.cal-day.selected .dot{color:white}
 .form-row{display:flex;gap:8px;flex-wrap:wrap}
-input{min-width:0;border:1px solid #edcfd5;background:#fffdfb;border-radius:13px;padding:11px 12px;color:var(--ink);outline:none}
+input,select{min-width:0;border:1px solid #edcfd5;background:#fffdfb;border-radius:13px;padding:11px 12px;color:var(--ink);outline:none;font:inherit}
+.quick-form{display:grid;gap:9px}.quick-form>input{width:100%}.quick-options{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.quick-options select{width:100%}.quick-card{border-color:#eccbd2;background:linear-gradient(135deg,#fffaf7,#fff0f2)}
 input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d9799118}
 .form-row input{flex:1}
 .money-form input[type=number]{max-width:130px}
@@ -106,6 +107,18 @@ input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d9799118}
       </div>
       <div class="layout">
         <div>
+          <section class="card quick-card">
+            <div class="card-head"><h2>Quick Add ♡</h2><span class="subtle">Plan in seconds</span></div>
+            <form class="quick-form" onsubmit="addQuickItem(event)">
+              <input id="quickText" placeholder="e.g. Work 4–8 PM or Finish homework" maxlength="90" required />
+              <div class="quick-options">
+                <select id="quickType" aria-label="Item type"><option value="schedule">Schedule</option><option value="task">Task</option></select>
+                <select id="quickRepeat" aria-label="Repeat"><option value="once">Just once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option></select>
+                <button class="primary" type="submit">＋ Add</button>
+              </div>
+            </form>
+            <p class="section-note">For schedule items, include a time like “Work 4 PM” or “Practice 3:30–5 PM”. Tasks can be added as plain text.</p>
+          </section>
           <div class="week" id="weekStrip"></div>
           <section class="card">
             <div class="card-head"><h2>Today's Schedule</h2><button class="soft" onclick="addSchedule()">＋ Add</button></div>
@@ -243,8 +256,23 @@ function renderHome(){
  document.getElementById('homeWeekMoney').textContent=fmt(totalRange(weekStart,weekEnd));
  document.getElementById('homeMonthMoney').textContent=fmt(totalRange(monthStart,monthEnd));
 }
-function addTask(){const text=prompt('What would you like to get done?');if(!text||!text.trim())return;dayData().tasks.push({text:text.trim(),done:false});save();renderHome()}
-function addSchedule(){const name=prompt('What is happening?');if(!name||!name.trim())return;const time=prompt('What time? (Example: 3:30 PM)','9:00 AM');if(time===null)return;dayData().schedule.push({name:name.trim(),time:time.trim()||'Anytime'});save();renderHome()}
+function addTask(){document.getElementById('quickType').value='task';document.getElementById('quickText').focus();document.querySelector('.quick-card').scrollIntoView({behavior:'smooth',block:'center'})}
+function addSchedule(){document.getElementById('quickType').value='schedule';document.getElementById('quickText').focus();document.querySelector('.quick-card').scrollIntoView({behavior:'smooth',block:'center'})}
+function addQuickItem(e){
+ e.preventDefault();const raw=document.getElementById('quickText').value.trim();if(!raw)return;
+ const type=document.getElementById('quickType').value,repeat=document.getElementById('quickRepeat').value;
+ let name=raw,time='Anytime';
+ if(type==='schedule'){
+  const match=raw.match(/\b(\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?))(?:\s*[–-]\s*(\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)))?\b/i);
+  if(match){time=match[0].replace(/\s*[–-]\s*/,'–').toUpperCase().replace(/\./g,'');name=(raw.slice(0,match.index)+' '+raw.slice(match.index+match[0].length)).trim().replace(/\s+/g,' ');}
+  if(!name)name=raw;
+ }
+ const start=parseKey(selectedDate);let added=0;
+ for(let offset=0;offset<(repeat==='once'?1:90);offset++){const d=new Date(start);d.setDate(d.getDate()+offset);if(repeat==='weekly'&&offset%7!==0)continue;if(repeat==='weekdays'&&(d.getDay()===0||d.getDay()===6))continue;const k=keyFor(d),day=dayData(k);
+  if(type==='task')day.tasks.push({text:raw,done:false});else day.schedule.push({name,time});added++;
+ }
+ save();document.getElementById('quickText').value='';document.getElementById('quickRepeat').value='once';renderHome();renderCalendar();toast(repeat==='once'?'Added to your day ♡':`Added to ${added} days ♡`);
+}
 function changeMonth(delta){calendarMonth.setMonth(calendarMonth.getMonth()+delta);renderCalendar()}
 function renderCalendar(){
  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();document.getElementById('monthTitle').textContent=calendarMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
